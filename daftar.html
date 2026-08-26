@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar Jadwal Pelajaran</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-gray-100 p-4">
+  <div class="max-w-5xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-indigo-700">📋 Daftar Jadwal Pelajaran</h1>
+      <div class="space-x-2">
+        <a href="tambah.html" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg">+ Tambah Jadwal</a>
+        <a href="index.html" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">🏠 Beranda</a>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">No</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Pelajaran</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Hari</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jam</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabelData" class="bg-white divide-y divide-gray-200"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ambilDaftarJadwal, hapusJadwal } from './main.js';
+
+    const tbody = document.getElementById('tabelData');
+
+    // Fungsi untuk menampilkan daftar jadwal
+    async function tampilkanJadwal() {
+      const daftar = await ambilDaftarJadwal();
+      tbody.innerHTML = '';
+      daftar.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${index + 1}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">${item.namaPelajaran}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.hari}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.jam}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+            <a href="edit.html?id=${item.id}" class="text-indigo-600 hover:text-indigo-900">Edit</a>
+            <button class="text-red-600 hover:text-red-900 hapusBtn" data-id="${item.id}">Hapus</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Event listener untuk tombol hapus
+      document.querySelectorAll('.hapusBtn').forEach((btn) => {
+        btn.addEventListener('click', async function () {
+          const id = this.dataset.id;
+          if (confirm('Yakin ingin menghapus jadwal ini?')) {
+            await hapusJadwal(id);
+            tampilkanJadwal(); // refresh tabel
+          }
+        });
+      });
+    }
+
+    tampilkanJadwal();
+  </script>
+</body>
+</html>

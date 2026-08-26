@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Jadwal Pelajaran</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-gray-100 p-4 flex items-center justify-center min-h-screen">
+  <div class="max-w-md w-full bg-white rounded-xl shadow-lg p-6">
+    <h1 class="text-2xl font-bold text-indigo-700 mb-6">✏️ Edit Jadwal Pelajaran</h1>
+
+    <form id="formEdit">
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700">Nama Pelajaran</label>
+        <input type="text" id="namaPelajaran" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required />
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700">Hari</label>
+        <input type="text" id="hari" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required />
+      </div>
+      <div class="mb-6">
+        <label class="block text-sm font-medium text-gray-700">Jam</label>
+        <input type="text" id="jam" class="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required />
+      </div>
+
+      <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-lg">Simpan Perubahan</button>
+    </form>
+
+    <div class="mt-4 text-center">
+      <a href="daftar.html" class="text-indigo-600 hover:underline">← Kembali ke Daftar Jadwal</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ambilJadwal, ubahJadwal } from './main.js';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const idJadwal = urlParams.get('id');
+
+    if (!idJadwal) {
+      alert('ID jadwal tidak ditemukan!');
+      window.location.href = 'daftar.html';
+    }
+
+    const form = document.getElementById('formEdit');
+    const inputNama = document.getElementById('namaPelajaran');
+    const inputHari = document.getElementById('hari');
+    const inputJam = document.getElementById('jam');
+
+    // Ambil data jadwal dan isi form
+    const jadwal = await ambilJadwal(idJadwal);
+    if (jadwal) {
+      inputNama.value = jadwal.namaPelajaran || '';
+      inputHari.value = jadwal.hari || '';
+      inputJam.value = jadwal.jam || '';
+    } else {
+      alert('Data jadwal tidak ditemukan!');
+      window.location.href = 'daftar.html';
+    }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const namaPelajaran = inputNama.value.trim();
+      const hari = inputHari.value.trim();
+      const jam = inputJam.value.trim();
+
+      if (!namaPelajaran || !hari || !jam) {
+        alert('Semua field harus diisi!');
+        return;
+      }
+
+      await ubahJadwal(idJadwal, namaPelajaran, hari, jam);
+      alert('Jadwal berhasil diupdate!');
+      window.location.href = 'daftar.html';
+    });
+  </script>
+</body>
+</html>
